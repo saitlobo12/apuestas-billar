@@ -3,6 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <title>Apuestas Billar PRO</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #38bdf8;
+    }
+
+    input, select {
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      margin: 5px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #38bdf8;
+      color: black;
+      font-weight: bold;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 15px 0;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .acciones button {
+      background: #22c55e;
+      color: black;
+    }
+
+    .acciones button:nth-child(2) {
+      background: #facc15;
+    }
+
+    .acciones button:nth-child(3) {
+      background: #ef4444;
+      color: white;
+    }
+
+    .panel {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      display: none;
+      box-shadow: 0 0 20px black;
+      z-index: 1000;
+    }
+
+    .panel h3 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+
+    .ganador {
+      background: #22c55e;
+      color: black;
+      margin: 5px;
+      width: 120px;
+    }
+
+    .cancelar {
+      background: #ef4444;
+      color: white;
+    }
+
+    hr {
+      border: 1px solid #334155;
+    }
+  </style>
 </head>
 <body>
 
@@ -16,7 +109,7 @@
   <div id="partidas"></div>
 
   <!-- PANEL CONFIG -->
-  <div id="panelConfig" style="display:none; border:2px solid black; padding:10px; background:#eee;">
+  <div id="panelConfig" class="panel">
     <h3>⚙️ Configurar Partida</h3>
 
     Carrera: <input id="confCarrera" type="number"><br><br>
@@ -46,11 +139,11 @@
     </select><br><br>
 
     <button onclick="guardarConfig()">Guardar</button>
-    <button onclick="cerrarConfig()">Cancelar</button>
+    <button class="cancelar" onclick="cerrarConfig()">Cancelar</button>
   </div>
 
   <!-- PANEL PAREJA -->
-  <div id="panelPareja" style="display:none; border:2px solid black; padding:10px; background:#ddd;">
+  <div id="panelPareja" class="panel">
     <h3>➕ Nueva Pareja</h3>
 
     <b id="labelA"></b><br>
@@ -62,18 +155,18 @@
     Monto: <input id="montoB" type="number"><br><br>
 
     <button onclick="guardarPareja()">Guardar</button>
-    <button onclick="cerrarPareja()">Cancelar</button>
+    <button class="cancelar" onclick="cerrarPareja()">Cancelar</button>
   </div>
 
   <!-- PANEL GANADOR -->
-  <div id="panelGanador" style="display:none; border:2px solid black; padding:10px; background:#cfc;">
+  <div id="panelGanador" class="panel">
     <h3>🏆 Elegir Ganador</h3>
 
-    <button id="btnA" onclick="seleccionarGanador('A')"></button>
-    <button id="btnB" onclick="seleccionarGanador('B')"></button>
+    <button class="ganador" id="btnA" onclick="seleccionarGanador('A')"></button>
+    <button class="ganador" id="btnB" onclick="seleccionarGanador('B')"></button>
 
     <br><br>
-    <button onclick="cerrarGanador()">Cancelar</button>
+    <button class="cancelar" onclick="cerrarGanador()">Cancelar</button>
   </div>
 
   <script>
@@ -99,7 +192,6 @@
       mostrarPartidas();
     }
 
-    // CONFIG
     function abrirConfig(index) {
       partidaActual = index;
       const p = partidas[index];
@@ -130,7 +222,6 @@
       mostrarPartidas();
     }
 
-    // PAREJA
     function abrirPareja(index) {
       partidaActual = index;
       const p = partidas[index];
@@ -164,7 +255,6 @@
       mostrarPartidas();
     }
 
-    // GANADOR
     function abrirGanador(index) {
       partidaActual = index;
       const p = partidas[index];
@@ -207,11 +297,11 @@
             const pago = Math.floor(totalPareja - comisionPareja);
 
             if (p.ganador === "A") {
-              return `<div style="color:green;">
+              return `<div style="color:#22c55e;">
                 ${par.nombreA} gana ${pago}
               </div>`;
             } else {
-              return `<div style="color:green;">
+              return `<div style="color:#22c55e;">
                 ${par.nombreB} gana ${pago}
               </div>`;
             }
@@ -220,11 +310,11 @@
         }
 
         contenedor.innerHTML += `
-          <div style="border:2px solid black; margin:10px; padding:10px;">
+          <div class="card">
 
             <h3>${p.jugadorA} vs ${p.jugadorB}</h3>
 
-            <div style="color:gray;">
+            <div style="color:#94a3b8;">
               ${p.carrera ? "Carrera a " + p.carrera + " mesas | " : ""}
               Tipo: ${p.tipo} |
               Ventaja: ${p.mesas} |
@@ -234,9 +324,11 @@
 
             <br>
 
-            <button onclick="abrirConfig(${index})">⚙️ Configurar</button>
-            <button onclick="abrirPareja(${index})">➕ Pareja</button>
-            <button onclick="abrirGanador(${index})">🏆 Ganador</button>
+            <div class="acciones">
+              <button onclick="abrirConfig(${index})">⚙️</button>
+              <button onclick="abrirPareja(${index})">➕</button>
+              <button onclick="abrirGanador(${index})">🏆</button>
+            </div>
 
             <h4>Parejas:</h4>
 
