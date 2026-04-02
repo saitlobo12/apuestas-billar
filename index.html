@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Apuestas Billar PRO</title>
+</head>
+<body>
+
+  <h1>🎱 Apuestas Billar</h1>
+
+  <h2>Crear Partida</h2>
+  <input id="jugadorA" placeholder="Jugador A">
+  <input id="jugadorB" placeholder="Jugador B">
+  <button onclick="crearPartida()">Crear</button>
+
+  <div id="partidas"></div>
+
+  <!-- PANEL CONFIG -->
+  <div id="panelConfig" style="display:none; border:2px solid black; padding:10px; background:#eee;">
+    <h3>⚙️ Configurar Partida</h3>
+
+    Carrera: <input id="confCarrera" type="number"><br><br>
+
+    Tipo:
+    <select id="confTipo">
+      <option value="pareja">Pareja</option>
+      <option value="A">Ventaja A</option>
+      <option value="B">Ventaja B</option>
+    </select><br><br>
+
+    Mesas ventaja: <input id="confMesas" type="number"><br><br>
+
+    Condición:
+    <select id="confCondicion">
+      <option value="normal">Normal</option>
+      <option value="8">Gana con 8</option>
+      <option value="9">Gana con 9</option>
+    </select><br><br>
+
+    Modalidad:
+    <select id="confModalidad">
+      <option value="">--Opcional--</option>
+      <option>Bola 8</option>
+      <option>Bola 9</option>
+      <option>Bola 10</option>
+    </select><br><br>
+
+    <button onclick="guardarConfig()">Guardar</button>
+    <button onclick="cerrarConfig()">Cancelar</button>
+  </div>
+
+  <!-- PANEL PAREJA -->
+  <div id="panelPareja" style="display:none; border:2px solid black; padding:10px; background:#ddd;">
+    <h3>➕ Nueva Pareja</h3>
+
+    <b id="labelA"></b><br>
+    Nombre: <input id="nombreA"><br>
+    Monto: <input id="montoA" type="number"><br><br>
+
+    <b id="labelB"></b><br>
+    Nombre: <input id="nombreB"><br>
+    Monto: <input id="montoB" type="number"><br><br>
+
+    <button onclick="guardarPareja()">Guardar</button>
+    <button onclick="cerrarPareja()">Cancelar</button>
+  </div>
+
+  <!-- PANEL GANADOR -->
+  <div id="panelGanador" style="display:none; border:2px solid black; padding:10px; background:#cfc;">
+    <h3>🏆 Elegir Ganador</h3>
+
+    <button id="btnA" onclick="seleccionarGanador('A')"></button>
+    <button id="btnB" onclick="seleccionarGanador('B')"></button>
+
+    <br><br>
+    <button onclick="cerrarGanador()">Cancelar</button>
+  </div>
+
+  <script>
+    let partidas = [];
+    let partidaActual = null;
+
+    function crearPartida() {
+      const jugadorA = document.getElementById("jugadorA").value;
+      const jugadorB = document.getElementById("jugadorB").value;
+
+      partidas.push({
+        jugadorA,
+        jugadorB,
+        carrera: 0,
+        tipo: "pareja",
+        mesas: 0,
+        condicion: "normal",
+        modalidad: "",
+        parejas: [],
+        ganador: null
+      });
+
+      mostrarPartidas();
+    }
+
+    // CONFIG
+    function abrirConfig(index) {
+      partidaActual = index;
+      const p = partidas[index];
+
+      panelConfig.style.display = "block";
+
+      confCarrera.value = p.carrera;
+      confTipo.value = p.tipo;
+      confMesas.value = p.mesas;
+      confCondicion.value = p.condicion;
+      confModalidad.value = p.modalidad;
+    }
+
+    function cerrarConfig() {
+      panelConfig.style.display = "none";
+    }
+
+    function guardarConfig() {
+      const p = partidas[partidaActual];
+
+      p.carrera = parseInt(confCarrera.value) || 0;
+      p.tipo = confTipo.value;
+      p.mesas = parseInt(confMesas.value) || 0;
+      p.condicion = confCondicion.value;
+      p.modalidad = confModalidad.value;
+
+      cerrarConfig();
+      mostrarPartidas();
+    }
+
+    // PAREJA
+    function abrirPareja(index) {
+      partidaActual = index;
+      const p = partidas[index];
+
+      panelPareja.style.display = "block";
+
+      labelA.innerText = "Apuesta por " + p.jugadorA;
+      labelB.innerText = "Apuesta por " + p.jugadorB;
+
+      nombreA.value = "";
+      montoA.value = "";
+      nombreB.value = "";
+      montoB.value = "";
+    }
+
+    function cerrarPareja() {
+      panelPareja.style.display = "none";
+    }
+
+    function guardarPareja() {
+      const p = partidas[partidaActual];
+
+      p.parejas.push({
+        nombreA: nombreA.value,
+        montoA: parseInt(montoA.value),
+        nombreB: nombreB.value,
+        montoB: parseInt(montoB.value)
+      });
+
+      cerrarPareja();
+      mostrarPartidas();
+    }
+
+    // GANADOR
+    function abrirGanador(index) {
+      partidaActual = index;
+      const p = partidas[index];
+
+      panelGanador.style.display = "block";
+
+      btnA.innerText = p.jugadorA;
+      btnB.innerText = p.jugadorB;
+    }
+
+    function cerrarGanador() {
+      panelGanador.style.display = "none";
+    }
+
+    function seleccionarGanador(lado) {
+      partidas[partidaActual].ganador = lado;
+      cerrarGanador();
+      mostrarPartidas();
+    }
+
+    function mostrarPartidas() {
+      const contenedor = document.getElementById("partidas");
+      contenedor.innerHTML = "";
+
+      partidas.forEach((p, index) => {
+
+        let total = 0;
+        p.parejas.forEach(par => total += par.montoA + par.montoB);
+
+        const comision = total * 0.05;
+        const premio = total - comision;
+
+        let resultados = "";
+
+        if (p.ganador) {
+          resultados = p.parejas.map(par => {
+
+            const totalPareja = par.montoA + par.montoB;
+            const comisionPareja = totalPareja * 0.05;
+            const pago = Math.floor(totalPareja - comisionPareja);
+
+            if (p.ganador === "A") {
+              return `<div style="color:green;">
+                ${par.nombreA} gana ${pago}
+              </div>`;
+            } else {
+              return `<div style="color:green;">
+                ${par.nombreB} gana ${pago}
+              </div>`;
+            }
+
+          }).join("");
+        }
+
+        contenedor.innerHTML += `
+          <div style="border:2px solid black; margin:10px; padding:10px;">
+
+            <h3>${p.jugadorA} vs ${p.jugadorB}</h3>
+
+            <div style="color:gray;">
+              ${p.carrera ? "Carrera a " + p.carrera + " mesas | " : ""}
+              Tipo: ${p.tipo} |
+              Ventaja: ${p.mesas} |
+              Condición: ${p.condicion} |
+              Modalidad: ${p.modalidad || "N/A"}
+            </div>
+
+            <br>
+
+            <button onclick="abrirConfig(${index})">⚙️ Configurar</button>
+            <button onclick="abrirPareja(${index})">➕ Pareja</button>
+            <button onclick="abrirGanador(${index})">🏆 Ganador</button>
+
+            <h4>Parejas:</h4>
+
+            ${p.parejas.map(par => `
+              <div>
+                ${par.nombreA} (${par.montoA}) 
+                vs 
+                ${par.nombreB} (${par.montoB})
+              </div>
+            `).join("")}
+
+            <hr>
+            Total: ${total} <br>
+            Comisión: ${comision} <br>
+            Premio: ${premio}
+
+            ${p.ganador ? `<h4>Pagos:</h4>${resultados}` : ""}
+
+          </div>
+        `;
+      });
+    }
+  </script>
+
+</body>
+</html>
